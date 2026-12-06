@@ -1,0 +1,26 @@
+/*
+ * Copyright 2026 Jan-Willem Smaal <usenet@gispen.org>
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/**
+ * @file qemu_cortex_m3.overlay
+ * @brief Devicetree overlay for Korg Wavestation SR SysEx analyser on QEMU Cortex-M3.
+ *
+ * Binds midi0 (zephyr,midi-uart) to UART1 at 31250 baud. Console output
+ * remains on UART0.
+ *
+ * @author Jan-Willem Smaal <usenet@gispen.org>
+ * @date 2026-12-06
+ */
+
+&uart1 {
+	status = "okay";
+	current-speed = <31250>;
+
+	midi0: midi {
+		compatible = "zephyr,midi-uart";
+		ump-group = <0>;
+		status = "okay";
+	};
+};

@@ -1,0 +1,73 @@
+/*
+ * Copyright 2026 Jan-Willem Smaal <usenet@gispen.org>
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/**
+ * @file frdm_mcxc444.overlay
+ * @brief Devicetree overlay for Korg Wavestation SR SysEx analyser and
+ *        internal-flash bank librarian on FRDM-MCXC444.
+ *
+ * Binds midi0 (zephyr,midi-uart) to LPUART1 on mikroBUS pins PTE0 (TX) and
+ * PTE1 (RX) at 31250 baud. Console output remains on LPUART0 (PTA1/PTA2,
+ * 115200 baud). Replaces the default MCUboot flash partitions with a 112 KB
+ * application partition and a 144 KB LittleFS storage partition.
+ *
+ * @author Jan-Willem Smaal <usenet@gispen.org>
+ * @date 2026-12-06
+ */
+
+/ {
+	chosen {
+		zephyr,code-partition = &code_partition;
+	};
+};
+
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&flash0 {
+	partitions {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		code_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "code";
+			reg = <0x00000000 DT_SIZE_K(112)>;
+		};
+
+		storage_partition: partition@1c000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x0001c000 DT_SIZE_K(144)>;
+		};
+	};
+};
+
+&lpuart1 {
+	status = "okay";
+	current-speed = <31250>;
+	pinctrl-0 = <&pinmux_lpuart1>;
+	pinctrl-names = "default";
+
+	midi0: midi {
+		compatible = "zephyr,midi-uart";
+		ump-group = <0>;
+		status = "okay";
+	};
+};
+
+&pinctrl {
+	pinmux_lpuart1: pinmux_lpuart1 {
+		group0 {
+			pinmux = <LPUART1_TX_PTE0>,
+				 <LPUART1_RX_PTE1>;
+			drive-strength = "high";
+			slew-rate = "fast";
+		};
+	};
+};
