@@ -192,13 +192,21 @@ static int cmd_wssr_patch(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
+static bool wssr_lib_ready(const struct shell *sh)
+{
+	if (wssr_sh_ctx.lib == NULL) {
+		shell_error(sh, "Bank librarian not initialised");
+		return false;
+	}
+
+	return true;
+}
+
 static int cmd_wssr_allperf(const struct shell *sh, size_t argc, char **argv)
 {
 	uint8_t bank;
 	uint8_t ch;
 	int ret;
-
-	ARG_UNUSED(argc);
 
 	if (!wssr_shell_ready(sh)) {
 		return -ENODEV;
@@ -210,6 +218,25 @@ static int cmd_wssr_allperf(const struct shell *sh, size_t argc, char **argv)
 	}
 
 	ch = wssr_current_channel();
+	if (argc >= 3U) {
+		if (!wssr_lib_ready(sh)) {
+			return -ENODEV;
+		}
+
+		shell_print(sh, "Grabbing Performances (Ch %u, Bank %u) into %s/%s.prf...",
+			    (unsigned int)(ch + 1U), bank, WSSR_LIB_MOUNT_POINT, argv[2]);
+		ret = wssr_lib_grab_one(wssr_sh_ctx.lib, wssr_sh_ctx.midi_dev,
+					wssr_sh_ctx.ump_group, ch, bank, WSSR_FUNC_ALL_PERF_DUMP,
+					argv[2]);
+		if (ret < 0) {
+			shell_error(sh, "All Performance capture failed (%d)", ret);
+			return ret;
+		}
+
+		shell_print(sh, "Saved %s/%s.prf", WSSR_LIB_MOUNT_POINT, argv[2]);
+		return 0;
+	}
+
 	ret = wssr_sysex_request_all_perf(wssr_sh_ctx.midi_dev, wssr_sh_ctx.ump_group, ch, bank);
 	if (ret < 0) {
 		shell_error(sh, "All Performance request failed (%d)", ret);
@@ -227,8 +254,6 @@ static int cmd_wssr_allpatch(const struct shell *sh, size_t argc, char **argv)
 	uint8_t ch;
 	int ret;
 
-	ARG_UNUSED(argc);
-
 	if (!wssr_shell_ready(sh)) {
 		return -ENODEV;
 	}
@@ -239,6 +264,25 @@ static int cmd_wssr_allpatch(const struct shell *sh, size_t argc, char **argv)
 	}
 
 	ch = wssr_current_channel();
+	if (argc >= 3U) {
+		if (!wssr_lib_ready(sh)) {
+			return -ENODEV;
+		}
+
+		shell_print(sh, "Grabbing Patches (Ch %u, Bank %u) into %s/%s.pat...",
+			    (unsigned int)(ch + 1U), bank, WSSR_LIB_MOUNT_POINT, argv[2]);
+		ret = wssr_lib_grab_one(wssr_sh_ctx.lib, wssr_sh_ctx.midi_dev,
+					wssr_sh_ctx.ump_group, ch, bank, WSSR_FUNC_ALL_PATCH_DUMP,
+					argv[2]);
+		if (ret < 0) {
+			shell_error(sh, "All Patch capture failed (%d)", ret);
+			return ret;
+		}
+
+		shell_print(sh, "Saved %s/%s.pat", WSSR_LIB_MOUNT_POINT, argv[2]);
+		return 0;
+	}
+
 	ret = wssr_sysex_request_all_patch(wssr_sh_ctx.midi_dev, wssr_sh_ctx.ump_group, ch, bank);
 	if (ret < 0) {
 		shell_error(sh, "All Patch request failed (%d)", ret);
@@ -256,8 +300,6 @@ static int cmd_wssr_waveseq(const struct shell *sh, size_t argc, char **argv)
 	uint8_t ch;
 	int ret;
 
-	ARG_UNUSED(argc);
-
 	if (!wssr_shell_ready(sh)) {
 		return -ENODEV;
 	}
@@ -268,6 +310,25 @@ static int cmd_wssr_waveseq(const struct shell *sh, size_t argc, char **argv)
 	}
 
 	ch = wssr_current_channel();
+	if (argc >= 3U) {
+		if (!wssr_lib_ready(sh)) {
+			return -ENODEV;
+		}
+
+		shell_print(sh, "Grabbing Wave Sequences (Ch %u, Bank %u) into %s/%s.wsq...",
+			    (unsigned int)(ch + 1U), bank, WSSR_LIB_MOUNT_POINT, argv[2]);
+		ret = wssr_lib_grab_one(wssr_sh_ctx.lib, wssr_sh_ctx.midi_dev,
+					wssr_sh_ctx.ump_group, ch, bank, WSSR_FUNC_WAVE_SEQ_DUMP,
+					argv[2]);
+		if (ret < 0) {
+			shell_error(sh, "Wave Sequence capture failed (%d)", ret);
+			return ret;
+		}
+
+		shell_print(sh, "Saved %s/%s.wsq", WSSR_LIB_MOUNT_POINT, argv[2]);
+		return 0;
+	}
+
 	ret = wssr_sysex_request_wave_seq(wssr_sh_ctx.midi_dev, wssr_sh_ctx.ump_group, ch, bank);
 	if (ret < 0) {
 		shell_error(sh, "Wave Sequence request failed (%d)", ret);
@@ -285,8 +346,6 @@ static int cmd_wssr_alldata(const struct shell *sh, size_t argc, char **argv)
 	uint8_t ch;
 	int ret;
 
-	ARG_UNUSED(argc);
-
 	if (!wssr_shell_ready(sh)) {
 		return -ENODEV;
 	}
@@ -297,6 +356,24 @@ static int cmd_wssr_alldata(const struct shell *sh, size_t argc, char **argv)
 	}
 
 	ch = wssr_current_channel();
+	if (argc >= 3U) {
+		if (!wssr_lib_ready(sh)) {
+			return -ENODEV;
+		}
+
+		shell_print(sh, "Grabbing Bank %u (Ch %u) into %s/%s.{prf,pat,wsq}...", bank,
+			    (unsigned int)(ch + 1U), WSSR_LIB_MOUNT_POINT, argv[2]);
+		ret = wssr_lib_grab_bank(wssr_sh_ctx.lib, wssr_sh_ctx.midi_dev,
+					 wssr_sh_ctx.ump_group, ch, bank, argv[2]);
+		if (ret < 0) {
+			shell_error(sh, "All Data capture failed (%d)", ret);
+			return ret;
+		}
+
+		shell_print(sh, "Bank %u saved as %s.{prf,pat,wsq}", bank, argv[2]);
+		return 0;
+	}
+
 	ret = wssr_sysex_request_all_data(wssr_sh_ctx.midi_dev, wssr_sh_ctx.ump_group, ch, bank);
 	if (ret < 0) {
 		shell_error(sh, "All Data request failed (%d)", ret);
@@ -363,16 +440,6 @@ static int cmd_wssr_stats(const struct shell *sh, size_t argc, char **argv)
 	shell_print(sh, "SysEx messages: %u | rx_overruns=%u tx_overruns=%u tx_rt_overruns=%u",
 		    msgs, stats.rx_overruns, stats.tx_overruns, stats.tx_rt_overruns);
 	return 0;
-}
-
-static bool wssr_lib_ready(const struct shell *sh)
-{
-	if (wssr_sh_ctx.lib == NULL) {
-		shell_error(sh, "Bank librarian not initialised");
-		return false;
-	}
-
-	return true;
 }
 
 static int cmd_wssr_lib_status(const struct shell *sh, size_t argc, char **argv)
@@ -582,10 +649,12 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 	SHELL_CMD_ARG(ch, NULL, "Get or set MIDI channel [1..16]", cmd_wssr_ch, 1, 1),
 	SHELL_CMD_ARG(perf, NULL, "Request Single Performance <bank> <0..49>", cmd_wssr_perf, 3, 0),
 	SHELL_CMD_ARG(patch, NULL, "Request Single Patch <bank> <0..34>", cmd_wssr_patch, 3, 0),
-	SHELL_CMD_ARG(allperf, NULL, "Request All Performances <bank>", cmd_wssr_allperf, 2, 0),
-	SHELL_CMD_ARG(allpatch, NULL, "Request All Patches <bank>", cmd_wssr_allpatch, 2, 0),
-	SHELL_CMD_ARG(waveseq, NULL, "Request Wave Sequence bank <bank>", cmd_wssr_waveseq, 2, 0),
-	SHELL_CMD_ARG(alldata, NULL, "Request All Data dump <bank>", cmd_wssr_alldata, 2, 0),
+	SHELL_CMD_ARG(allperf, NULL, "Request All Performances <bank> [name]", cmd_wssr_allperf, 2,
+		      1),
+	SHELL_CMD_ARG(allpatch, NULL, "Request All Patches <bank> [name]", cmd_wssr_allpatch, 2, 1),
+	SHELL_CMD_ARG(waveseq, NULL, "Request Wave Sequence bank <bank> [name]", cmd_wssr_waveseq,
+		      2, 1),
+	SHELL_CMD_ARG(alldata, NULL, "Request All Data dump <bank> [name]", cmd_wssr_alldata, 2, 1),
 	SHELL_CMD_ARG(multi, NULL, "Request Multi Mode Setup dump", cmd_wssr_multi, 1, 0),
 	SHELL_CMD_ARG(stats, NULL, "Show or reset MIDI stats [reset]", cmd_wssr_stats, 1, 1),
 	SHELL_CMD(lib, &sub_wssr_lib, "Internal-flash LittleFS bank librarian", NULL),

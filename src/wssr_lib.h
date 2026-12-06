@@ -217,6 +217,26 @@ int wssr_lib_send(struct wssr_lib_ctx *ctx, const struct device *midi_dev, uint8
 		  uint8_t channel, const char *filename, uint8_t target_bank);
 
 /**
+ * @brief Request and store one bank dump component (Performances, Patches, or Wave Sequences).
+ *
+ * Arms ``base_name``, sends the bank dump request for ``func`` (0x4D, 0x4C, or
+ * 0x54), waits for the dump to be verified and committed to LittleFS, and
+ * disarms before returning. Must be called from a thread other than the
+ * ``midi_process()`` loop thread (for example, the Zephyr shell thread).
+ *
+ * @param ctx       Librarian context.
+ * @param midi_dev  MIDI device instance.
+ * @param group     UMP group (0 to 15).
+ * @param channel   0-based MIDI channel (0 to 15).
+ * @param bank      Source bank index on the synth (0 = RAM1, 1 = RAM2, ...).
+ * @param func      Expected Korg dump function code (0x4D, 0x4C, or 0x54).
+ * @param base_name Alphanumeric base filename for ``.prf``, ``.pat``, or ``.wsq``.
+ * @return 0 on success, or negative errno on failure.
+ */
+int wssr_lib_grab_one(struct wssr_lib_ctx *ctx, const struct device *midi_dev, uint8_t group,
+		      uint8_t channel, uint8_t bank, uint8_t func, const char *base_name);
+
+/**
  * @brief Sequentially request and store Performances, Patches, and Wave Sequences
  *        for one Wavestation SR bank.
  *

@@ -773,6 +773,41 @@ static int wssr_lib_grab_step(struct wssr_lib_ctx *ctx, uint8_t expected_func, i
 	return save_err;
 }
 
+int wssr_lib_grab_one(struct wssr_lib_ctx *ctx, const struct device *midi_dev, uint8_t group,
+		      uint8_t channel, uint8_t bank, uint8_t func, const char *base_name)
+{
+	int req_ret;
+	int ret;
+
+	if (ctx == NULL || midi_dev == NULL) {
+		return -EINVAL;
+	}
+
+	if (func != WSSR_FUNC_ALL_PERF_DUMP && func != WSSR_FUNC_ALL_PATCH_DUMP &&
+	    func != WSSR_FUNC_WAVE_SEQ_DUMP) {
+		return -EINVAL;
+	}
+
+	ret = wssr_lib_arm(ctx, base_name);
+	if (ret < 0) {
+		return ret;
+	}
+
+	k_sem_reset(&ctx->done_sem);
+
+	if (func == WSSR_FUNC_ALL_PERF_DUMP) {
+		req_ret = wssr_sysex_request_all_perf(midi_dev, group, channel, bank);
+	} else if (func == WSSR_FUNC_ALL_PATCH_DUMP) {
+		req_ret = wssr_sysex_request_all_patch(midi_dev, group, channel, bank);
+	} else {
+		req_ret = wssr_sysex_request_wave_seq(midi_dev, group, channel, bank);
+	}
+
+	ret = wssr_lib_grab_step(ctx, func, req_ret);
+	wssr_lib_disarm(ctx);
+	return ret;
+}
+
 int wssr_lib_grab_bank(struct wssr_lib_ctx *ctx, const struct device *midi_dev, uint8_t group,
 		       uint8_t channel, uint8_t bank, const char *base_name)
 {

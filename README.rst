@@ -122,11 +122,15 @@ Type ``wssr`` or press **Tab** at the ``wssr:~$`` prompt for completion and help
 * ``wssr ch [1..16]`` — Show or set the active MIDI channel (default 16).
 * ``wssr perf <bank> <0..49>`` — Request and print one Performance in detail.
 * ``wssr patch <bank> <0..34>`` — Request and print one Patch in detail.
-* ``wssr allperf <bank>`` — List all 50 Performances in ``<bank>``.
-* ``wssr allpatch <bank>`` — List all 35 Patches in ``<bank>``.
-* ``wssr waveseq <bank>`` — List all 32 Wave Sequence names in ``<bank>``.
+* ``wssr allperf <bank> [name]`` — List all 50 Performances in ``<bank>``; if
+  ``[name]`` is given, also save ``<name>.prf`` to flash.
+* ``wssr allpatch <bank> [name]`` — List all 35 Patches in ``<bank>``; if
+  ``[name]`` is given, also save ``<name>.pat`` to flash.
+* ``wssr waveseq <bank> [name]`` — List all 32 Wave Sequence names in
+  ``<bank>``; if ``[name]`` is given, also save ``<name>.wsq`` to flash.
 * ``wssr multi`` — Request and print Multi Mode setups.
-* ``wssr alldata <bank>`` — Request an All Data dump and verify its checksum.
+* ``wssr alldata <bank> [name]`` — Request an All Data dump and verify its
+  checksum; if ``[name]`` is given, save ``<name>.{prf,pat,wsq}`` to flash.
 * ``wssr stats [reset]`` — Show or reset MIDI error/overrun counters.
 
 **On-Board Buttons:**
