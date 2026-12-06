@@ -95,6 +95,16 @@ static const char *wssr_func_name(uint8_t func)
 		return "All Data Dump Request";
 	case WSSR_FUNC_MULTI_REQ:
 		return "Multi Setup Dump Request";
+	case WSSR_FUNC_WRITE_COMPLETED:
+		return "Write Completed";
+	case WSSR_FUNC_WRITE_ERROR:
+		return "Write Error / Memory Protected";
+	case WSSR_FUNC_DATA_LOAD_OK:
+		return "Data Load Completed";
+	case WSSR_FUNC_DATA_LOAD_ERROR:
+		return "Data Load Error";
+	case WSSR_FUNC_DATA_FORMAT_ERROR:
+		return "Data Format Error";
 	default:
 		return "Unknown Function";
 	}
@@ -352,7 +362,9 @@ void wssr_print_raw_message(uint8_t func, const uint8_t *data, size_t len, uint3
 		printk("\n");
 	}
 
-	wssr_print_hex_preview("Raw payload", data, len);
+	if (len > 0U) {
+		wssr_print_hex_preview("Raw payload", data, len);
+	}
 	printk("--- End: raw=%uB ---\n", raw_bytes);
 }
 

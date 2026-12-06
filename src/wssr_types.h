@@ -69,6 +69,16 @@
 #define WSSR_FUNC_ALL_PATCH_REQ      0x1CU
 /** @brief All Performance Bank Dump Request. */
 #define WSSR_FUNC_ALL_PERF_REQ       0x1DU
+/** @brief Write Completed status reply. */
+#define WSSR_FUNC_WRITE_COMPLETED    0x21U
+/** @brief Write Error (e.g. Memory Protect enabled) status reply. */
+#define WSSR_FUNC_WRITE_ERROR        0x22U
+/** @brief Data Load Completed status reply. */
+#define WSSR_FUNC_DATA_LOAD_OK       0x23U
+/** @brief Data Load Error (e.g. checksum failure) status reply. */
+#define WSSR_FUNC_DATA_LOAD_ERROR    0x24U
+/** @brief Data Format Error status reply. */
+#define WSSR_FUNC_DATA_FORMAT_ERROR  0x26U
 /** @brief Single Patch Data Dump. */
 #define WSSR_FUNC_SINGLE_PATCH_DUMP  0x40U
 /** @brief Parameter Change message. */
